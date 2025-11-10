@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Affiliate Running Partners</title>
+<style>
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: #0f0f0f;
+    color: #fff;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+  }
+
+  .partners-section {
+    text-align: center;
+    padding: 80px 20px;
+    background: linear-gradient(135deg, #1a1a1a, #111);
+    position: relative;
+  }
+
+  .partners-section h2 {
+    font-size: 2.4rem;
+    margin-bottom: 40px;
+    color: #ffcc00;
+    letter-spacing: 1px;
+    animation: fadeInDown 1s ease-in-out;
+  }
+
+  .partners-slider {
+    display: flex;
+    gap: 40px;
+    overflow: hidden;
+    white-space: nowrap;
+    animation: slideLeft 25s linear infinite;
+  }
+
+  .partner {
+    display: inline-block;
+    background: #1f1f1f;
+    border-radius: 12px;
+    padding: 20px;
+    min-width: 180px;
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+
+  .partner:hover {
+    transform: scale(1.1);
+    box-shadow: 0 0 20px rgba(255, 204, 0, 0.3);
+  }
+
+  .partner img {
+    width: 120px;
+    height: 60px;
+    object-fit: contain;
+    filter: grayscale(80%);
+    transition: filter 0.3s;
+  }
+
+  .partner:hover img {
+    filter: grayscale(0%);
+  }
+
+  @keyframes slideLeft {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  @keyframes fadeInDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Dark/Light Mode Toggle */
+  .toggle-btn {
+    position: absolute;
+    top: 30px;
+    right: 40px;
+    background: #ffcc00;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 25px;
+    color: #111;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+  }
+
+  .toggle-btn:hover {
+    background: #fff;
+  }
+
+  body.light-mode {
+    background: #fafafa;
+    color: #111;
+  }
+
+  body.light-mode .partners-section {
+    background: linear-gradient(135deg, #fff, #f1f1f1);
+  }
+
+  body.light-mode .partner {
+    background: #fff;
+  }
+
+  body.light-mode .partner:hover {
+    box-shadow: 0 0 20px rgba(255, 204, 0, 0.6);
+  }
+</style>
+</head>
+<body>
+
+<section class="partners-section">
+  <button class="toggle-btn" id="modeToggle">Light Mode</button>
+  <h2>Our Running Affiliate Partners</h2>
+
+  <div class="partners-slider">
+    <div class="partner"><img src="https://upload.wikimedia.org/wikipedia/commons/a/a9/Amazon_logo.svg" alt="Amazon"></div>
+    <div class="partner"><img src="https://upload.wikimedia.org/wikipedia/commons/6/6d/Shopify_logo_2018.svg" alt="Shopify"></div>
+    <div class="partner"><img src="https://upload.wikimedia.org/wikipedia/commons/f/f7/Bluehost_logo.svg" alt="Bluehost"></div>
+    <div class="partner"><img src="https://upload.wikimedia.org/wikipedia/commons/5/56/ClickBank_logo.svg" alt="ClickBank"></div>
+    <div class="partner"><img src="https://upload.wikimedia.org/wikipedia/commons/f/f7/Rakuten_Global_Brand_Logo.svg" alt="Rakuten"></div>
+    <div class="partner"><img src="https://upload.wikimedia.org/wikipedia/commons/1/1e/CJ_Affiliate_logo.svg" alt="CJ Affiliate"></div>
+    <div class="partner"><img src="https://upload.wikimedia.org/wikipedia/commons/1/1c/Impact_Logo.svg" alt="Impact"></div>
+
+    <!-- Duplicate logos for continuous sliding effect -->
+    <div class="partner"><img src="https://upload.wikimedia.org/wikipedia/commons/a/a9/Amazon_logo.svg" alt="Amazon"></div>
+    <div class="partner"><img src="https://upload.wikimedia.org/wikipedia/commons/6/6d/Shopify_logo_2018.svg" alt="Shopify"></div>
+    <div class="partner"><img src="https://upload.wikimedia.org/wikipedia/commons/f/f7/Bluehost_logo.svg" alt="Bluehost"></div>
+    <div class="partner"><img src="https://upload.wikimedia.org/wikipedia/commons/5/56/ClickBank_logo.svg" alt="ClickBank"></div>
+    <div class="partner"><img src="https://upload.wikimedia.org/wikipedia/commons/f/f7/Rakuten_Global_Brand_Logo.svg" alt="Rakuten"></div>
+    <div class="partner"><img src="https://upload.wikimedia.org/wikipedia/commons/1/1e/CJ_Affiliate_logo.svg" alt="CJ Affiliate"></div>
+    <div class="partner"><img src="https://upload.wikimedia.org/wikipedia/commons/1/1c/Impact_Logo.svg" alt="Impact"></div>
+  </div>
+</section>
+
+<script>
+  // Dark/Light mode toggle
+  const modeToggle = document.getElementById('modeToggle');
+  modeToggle.addEventListener('click', () => {
+    document.body.classList.toggle('light-mode');
+    modeToggle.textContent =
+      document.body.classList.contains('light-mode') ? 'Dark Mode' : 'Light Mode';
+  });
+</script>
+
+</body>
+</html>

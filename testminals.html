@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Animated Testimonials</title>
+<style>
+  :root{
+    --bg: #0f1724;
+    --card: #0b1220;
+    --muted: #9aa4b2;
+    --accent: #7dd3fc;
+    --text: #e6eef6;
+    --glass: rgba(255,255,255,0.03);
+    --shadow: 0 10px 25px rgba(2,6,23,0.6);
+    --card-radius: 14px;
+  }
+  [data-theme="light"]{
+    --bg: #f6fbff;
+    --card: #ffffff;
+    --muted: #55606d;
+    --accent: #0ea5e9;
+    --text: #0b1724;
+    --glass: rgba(11,23,36,0.02);
+    --shadow: 0 8px 20px rgba(2,6,23,0.06);
+  }
+
+  *{box-sizing: border-box}
+  body{
+    margin:0;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background: linear-gradient(180deg,var(--bg), #07101a);
+    color:var(--text);
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:36px;
+  }
+
+  /* Container */
+  .testimonials-wrap{
+    width:100%;
+    max-width:1100px;
+    padding:28px;
+    background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);
+    border-radius:20px;
+    box-shadow:var(--shadow);
+    backdrop-filter: blur(6px);
+    position:relative;
+  }
+
+  .header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    margin-bottom:18px;
+  }
+  .header h2{
+    margin:0;
+    font-size:20px;
+    letter-spacing: -0.2px;
+  }
+  .header p{ margin:0; color:var(--muted); font-size:13px }
+
+  /* Toggle */
+  .controls {
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .theme-toggle{
+    background:var(--glass);
+    border:1px solid rgba(255,255,255,0.03);
+    padding:6px 10px;
+    border-radius:999px;
+    cursor:pointer;
+    display:inline-flex;
+    gap:8px;
+    align-items:center;
+    color:var(--muted);
+    font-size:13px;
+  }
+
+  /* Carousel viewport */
+  .carousel{
+    position:relative;
+    overflow:hidden;
+    padding:18px 0 10px;
+  }
+  .track{
+    display:flex;
+    gap:18px;
+    transition:transform 520ms cubic-bezier(.2,.9,.25,1);
+    will-change:transform;
+    touch-action: pan-y;
+    padding-bottom:12px;
+  }
+
+  /* Card */
+  .card{
+    min-width:280px;
+    max-width:340px;
+    background:var(--card);
+    border-radius:var(--card-radius);
+    padding:18px;
+    box-shadow: 0 6px 20px rgba(2,6,23,0.35);
+    border:1px solid rgba(255,255,255,0.02);
+    transform-origin:center;
+    position:relative;
+    display:flex;
+    gap:12px;
+    align-items:flex-start;
+    opacity:0;
+    animation:cardIn 640ms ease forwards;
+  }
+
+  .card .avatar{
+    width:64px;
+    height:64px;
+    flex:0 0 64px;
+    border-radius:12px;
+    background:linear-gradient(135deg,var(--accent), rgba(125,211,252,0.16));
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:700;
+    font-size:20px;
+    color:var(--bg);
+    box-shadow: 0 6px 18px rgba(2,6,23,0.4);
+  }
+  .card .body{
+    flex:1;
+    min-width:0;
+  }
+  .name{
+    font-weight:600;
+    font-size:15px;
+    margin:0 0 4px 0;
+  }
+  .meta{
+    font-size:12px;
+    color:var(--muted);
+    margin-bottom:8px;
+  }
+  .quote{
+    font-size:14px;
+    line-height:1.45;
+    color:var(--text);
+    margin:6px 0 0;
+  }
+
+  .rating{
+    margin-top:8px;
+    display:flex;
+    gap:6px;
+    align-items:center;
+  }
+  .star{ font-size:13px; opacity:0.95 }
+
+  /* Nav buttons */
+  .nav{
+    position:absolute;
+    top:50%;
+    transform:translateY(-50%);
+    display:flex;
+    gap:10px;
+    width:100%;
+    pointer-events:none;
+  }
+  .nav button{
+    pointer-events:all;
+    border:0;
+    background:var(--glass);
+    color:var(--text);
+    width:44px;
+    height:44px;
+    border-radius:10px;
+    display:inline-grid;
+    place-items:center;
+    cursor:pointer;
+    box-shadow:var(--shadow);
+    margin:0 8px;
+  }
+  .nav .prev{ left:6px; position:absolute; }
+  .nav .next{ right:6px; position:absolute; }
+
+  /* Dots */
+  .dots{
+    display:flex;
+    gap:8px;
+    justify-content:center;
+    margin-top:14px;
+  }
+  .dot{
+    width:10px;
+    height:10px;
+    border-radius:999px;
+    background:rgba(255,255,255,0.06);
+    cursor:pointer;
+    transform-origin:center;
+  }
+  .dot.active{
+    transform:scale(1.4);
+    background:linear-gradient(90deg,var(--accent), rgba(125,211,252,0.7));
+  }
+
+  /* Responsive layout to center fewer cards */
+  @media (min-width:880px){
+    .track{ padding: 12px 8px; }
+    .carousel{ padding:28px 6px 16px; }
+  }
+
+  /* keyframes */
+  @keyframes cardIn{
+    from{ transform: translateY(12px) scale(.99); opacity:0 }
+    to{ transform: translateY(0) scale(1); opacity:1 }
+  }
+
+  /* small helper text under container */
+  .hint{
+    margin-top:12px;
+    font-size:12px;
+    color:var(--muted);
+    text-align:center;
+  }
+
+  /* subtle focus for accessibility */
+  button:focus, .dot:focus { outline: 3px solid rgba(125,211,252,0.15); outline-offset:2px; }
+</style>
+</head>
+<body data-theme="dark">
+  <div class="testimonials-wrap" aria-roledescription="carousel" aria-label="Customer testimonials">
+    <div class="header">
+      <div>
+        <h2> <img src="img5.webp" width="45px" alt="">STACKLY</h2>
+        <h2>What our customers say</h2>
+        <p>Real feedback from happy customers — animated and responsive.</p>
+      </div>
+
+      <div class="controls">
+        <button class="theme-toggle" id="themeToggle" aria-pressed="false" title="Toggle theme">
+          🌙 <span style="opacity:.9">Light</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="carousel" id="carousel">
+      <div class="track" id="track">
+        <!-- Cards: you can duplicate/edit these entries -->
+        <article class="card" data-index="0" aria-roledescription="slide" aria-label="Testimonial 1">
+          <div class="avatar" aria-hidden="true">AM</div>
+          <div class="body">
+            <p class="name">Anita Mehra</p>
+            <p class="meta">Founder, BlueLoom</p>
+            <div class="rating" aria-hidden="true">
+              <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+            </div>
+            <p class="quote">"The affiliate dashboard templates saved us weeks of work. Animations and UX are crisp — our conversion improved instantly."</p>
+          </div>
+        </article>
+
+        <article class="card" data-index="1" aria-roledescription="slide" aria-label="Testimonial 2">
+          <div class="avatar" aria-hidden="true">VK</div>
+          <div class="body">
+            <p class="name">Vikram Kumar</p>
+            <p class="meta">Marketing Lead</p>
+            <div class="rating" aria-hidden="true">
+              <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">☆</span>
+            </div>
+            <p class="quote">"Lightweight code, great animations that don't kill performance. Works beautifully on mobile."</p>
+          </div>
+        </article>
+
+        <article class="card" data-index="2" aria-roledescription="slide" aria-label="Testimonial 3">
+          <div class="avatar" aria-hidden="true">SM</div>
+          <div class="body">
+            <p class="name">S. Mehta</p>
+            <p class="meta">eCommerce Owner</p>
+            <div class="rating" aria-hidden="true">
+              <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+            </div>
+            <p class="quote">"Our users frequently comment on how polished the testimonials section looks — great social proof."</p>
+          </div>
+        </article>
+
+        <article class="card" data-index="3" aria-roledescription="slide" aria-label="Testimonial 4">
+          <div class="avatar" aria-hidden="true">RM</div>
+          <div class="body">
+            <p class="name">Riya Malik</p>
+            <p class="meta">Product Designer</p>
+            <div class="rating" aria-hidden="true">
+              <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">☆</span><span class="star">☆</span>
+            </div>
+            <p class="quote">"I loved the subtle card animations — they add delight without being distracting."</p>
+          </div>
+        </article>
+      </div>
+
+      <!-- nav -->
+      <div class="nav" aria-hidden="false">
+        <button class="prev" id="prevBtn" aria-label="Previous testimonial">‹</button>
+        <button class="next" id="nextBtn" aria-label="Next testimonial">›</button>
+      </div>
+    </div>
+
+    <!-- dots -->
+    <div class="dots" id="dots" role="tablist" aria-label="Testimonials navigation"></div>
+
+    <div class="hint">Tip: hover to pause autoplay • swipe on mobile</div>
+  </div>
+
+<script>
+/* Testimonials carousel script
+   - Autoplay with pause-on-hover
+   - Responsive: shows as many cards as fit; centers the track
+   - Dots and prev/next
+   - Keyboard left/right support
+   - Basic swipe support
+*/
+
+(function(){
+  const track = document.getElementById('track');
+  const carousel = document.getElementById('carousel');
+  const cards = Array.from(track.children);
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const dotsWrap = document.getElementById('dots');
+  const themeToggle = document.getElementById('themeToggle');
+  let index = 0;
+  let autoplay = true;
+  let autoplayInterval = 3500;
+  let timer = null;
+  let cardWidth = 0;
+  let visibleCount = 1;
+  let isDragging = false;
+  let startX = 0;
+  let currentTranslate = 0;
+
+  // build dots
+  function buildDots(){
+    dotsWrap.innerHTML = '';
+    for(let i=0;i<cards.length;i++){
+      const d = document.createElement('button');
+      d.className = 'dot';
+      d.setAttribute('aria-label', 'Go to testimonial ' + (i+1));
+      d.setAttribute('role','tab');
+      d.addEventListener('click', ()=> { goTo(i); });
+      dotsWrap.appendChild(d);
+    }
+    updateDots();
+  }
+
+  function updateDots(){
+    Array.from(dotsWrap.children).forEach((d,idx)=>{
+      d.classList.toggle('active', idx === index);
+    });
+  }
+
+  // compute sizes and visibleCount
+  function recalc(){
+    const wrapRect = carousel.getBoundingClientRect();
+    // card width: use first card's computed width
+    cardWidth = cards[0].getBoundingClientRect().width + parseFloat(getComputedStyle(track).gap || 18);
+    visibleCount = Math.floor((wrapRect.width + 8) / cardWidth) || 1;
+    // clamp index so it's valid
+    index = Math.max(0, Math.min(index, cards.length - visibleCount));
+    moveToIndex(false);
+    updateDots();
+  }
+
+  function moveToIndex(animate = true){
+    const offset = (cardWidth * index) - ((carousel.clientWidth - cardWidth*visibleCount) / 2);
+    if (!animate) track.style.transition = 'none';
+    else track.style.transition = '';
+    track.style.transform = `translateX(${-offset}px)`;
+    // re-enable animation after setting no-transition
+    if(!animate) requestAnimationFrame(()=> { track.style.transition = ''; });
+  }
+
+  function goTo(i){
+    index = Math.max(0, Math.min(i, cards.length - visibleCount));
+    moveToIndex();
+    resetTimer();
+    updateDots();
+  }
+
+  function next(){
+    index = Math.min(cards.length - visibleCount, index + 1);
+    if (index >= cards.length - visibleCount) index = 0; // loop
+    moveToIndex();
+    updateDots();
+  }
+
+  function prev(){
+    index = index - 1;
+    if (index < 0) index = cards.length - visibleCount;
+    moveToIndex();
+    updateDots();
+  }
+
+  // autoplay
+  function startTimer(){
+    stopTimer();
+    if(!autoplay) return;
+    timer = setInterval(()=> { next(); }, autoplayInterval);
+  }
+  function stopTimer(){ if(timer){ clearInterval(timer); timer = null; } }
+  function resetTimer(){ stopTimer(); startTimer(); }
+
+  // theme toggle
+  themeToggle.addEventListener('click', ()=>{
+    const root = document.body;
+    const isDark = root.getAttribute('data-theme') !== 'light';
+    root.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    themeToggle.setAttribute('aria-pressed', String(isDark));
+  });
+
+  // events
+  nextBtn.addEventListener('click', ()=> { next(); resetTimer(); });
+  prevBtn.addEventListener('click', ()=> { prev(); resetTimer(); });
+
+  carousel.addEventListener('mouseenter', ()=> { stopTimer(); });
+  carousel.addEventListener('mouseleave', ()=> { startTimer(); });
+
+  window.addEventListener('resize', recalc);
+  window.addEventListener('load', ()=>{
+    buildDots();
+    recalc();
+    startTimer();
+  });
+
+  // keyboard
+  window.addEventListener('keydown', (e)=>{
+    if(e.key === 'ArrowLeft') { prev(); resetTimer(); }
+    if(e.key === 'ArrowRight'){ next(); resetTimer(); }
+  });
+
+  // swipe support (pointer events)
+  track.addEventListener('pointerdown', (e)=>{
+    isDragging = true;
+    startX = e.clientX;
+    currentTranslate = parseFloat(track.style.transform.replace(/translateX\(|px\)/g,'')) || 0;
+    track.style.transition = 'none';
+    track.setPointerCapture(e.pointerId);
+  });
+  track.addEventListener('pointermove', (e)=>{
+    if(!isDragging) return;
+    const dx = e.clientX - startX;
+    track.style.transform = `translateX(${currentTranslate + dx}px)`;
+  });
+  track.addEventListener('pointerup', (e)=>{
+    if(!isDragging) return;
+    isDragging = false;
+    track.releasePointerCapture(e.pointerId);
+    track.style.transition = '';
+    // detect swipe direction
+    const dx = e.clientX - startX;
+    if (Math.abs(dx) > 40){
+      if (dx < 0) next(); else prev();
+      resetTimer();
+    } else {
+      // snap back to index
+      moveToIndex();
+    }
+  });
+  track.addEventListener('pointercancel', ()=> { isDragging = false; moveToIndex(); });
+
+  // accessibility: announce slide changes (light)
+  function announceChange(){
+    // simple: update aria-hidden on slides (only some visible)
+    cards.forEach((c, idx)=> {
+      const hidden = idx < index || idx >= index + visibleCount;
+      c.setAttribute('aria-hidden', hidden ? 'true' : 'false');
+    });
+  }
+  // observe index changes
+  const origMove = moveToIndex;
+  moveToIndex = function(a){ origMove(a); announceChange(); };
+
+  // initial announce after build
+  announceChange();
+})();
+</script>
+</body>
+</html>
